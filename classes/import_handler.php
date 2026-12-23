@@ -16,8 +16,8 @@
 
 namespace local_attendance;
 
-use \core\context\user as user_context;
-use \core\context\course as course_context;
+use core\context\user as user_context;
+use core\context\course as course_context;
 use local_attendance\content\badge;
 use local_attendance\utils\utils;
 
@@ -274,7 +274,7 @@ class import_handler {
      * @return void
      */
     protected function add_course_completion(\stdClass $newcourse, array $newdata): void {
-        // @codingStandardsIgnoreLine
+        // phpcs:ignore moodle.NamingConventions.ValidVariableName.VariableNameLowerCase, moodle.NamingConventions.ValidVariableName.VariableNameUnderscore
         global $CFG, $COMPLETION_CRITERIA_TYPES;
         // Classes must be loaded here.
         require_once($CFG->libdir . '/completionlib.php');
@@ -339,7 +339,7 @@ class import_handler {
         $completion->clear_criteria(false);
 
         // Loop through each criteria type and run its update_config() method.
-        // @codingStandardsIgnoreLine
+        // phpcs:ignore moodle.NamingConventions.ValidVariableName.VariableNameUnderscore, moodle.NamingConventions.ValidVariableName.VariableNameLowerCase
         foreach ($COMPLETION_CRITERIA_TYPES as $type) {
             $class = '\\completion_criteria_' . $type;
             $criterion = new $class();

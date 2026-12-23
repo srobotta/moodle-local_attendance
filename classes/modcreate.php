@@ -139,7 +139,8 @@ class modcreate implements modcreate_interface {
             unset($data['sectionid']);
         } else if (\array_key_exists('section', $data)) {
             $sectionnum = (int)$data['section'];
-            if ($sectionnum < 0) { // Just in case someone puts section 0 in the csv or the field is empty.
+            if ($sectionnum < 0) {
+                // Just in case someone puts section 0 in the csv or the field is empty.
                 $sectionnum = 0;
             }
             unset($data['section']);
