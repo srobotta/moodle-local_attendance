@@ -16,6 +16,8 @@
 
 namespace local_attendance;
 
+use \core\context\user as user_context;
+use \core\context\course as course_context;
 use local_attendance\content\badge;
 use local_attendance\utils\utils;
 
@@ -69,10 +71,11 @@ class import_handler {
      * @throws \moodle_exception
      */
     public function use_course(array $data): \stdClass {
-        global $CFG, $DB;
+        global $CFG, $DB, $USER;
         if (\array_key_exists('source_course_id', $data)) {
             $this->course = get_course($data['source_course_id']);
             unset($data['source_course_id']);
+            require_capability('moodle/course:manageactivities', user_context::instance($USER->id));
             return $this->course;
         }
         if (\array_key_exists('source_course_short', $data)) {
@@ -83,6 +86,7 @@ class import_handler {
                 MUST_EXIST
             );
             unset($data['source_course_short']);
+            require_capability('moodle/course:manageactivities', user_context::instance($USER->id));
             return $this->course;
         }
         if (\array_key_exists('source_course_url', $data)) {
@@ -91,6 +95,7 @@ class import_handler {
                 if (!is_null($query) && preg_match('/\bid=(\d+)\b$/', $query, $matches)) {
                     $this->course = get_course($matches[1]);
                     unset($data['source_course_url']);
+                    require_capability('moodle/course:manageactivities', user_context::instance($USER->id));
                     return $this->course;
                 }
             }
@@ -394,6 +399,8 @@ class import_handler {
         } else {
             $modclass = new modcreate();
         }
+
+        require_capability('moodle/course:manageactivities', course_context::instance($this->course->id));
 
         // In the class that creates the module, use the current course and create the module from the data.
         $modclass->use_course($this->course);

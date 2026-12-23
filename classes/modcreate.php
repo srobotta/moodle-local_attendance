@@ -113,6 +113,7 @@ class modcreate implements modcreate_interface {
         if (empty($formdata->name)) {
             throw new \moodle_exception('ex_modnamemempty', 'local_attendance');
         }
+        can_add_moduleinfo($this->course, $modname, $sectionnum);
         $this->moduleinfo = add_moduleinfo($formdata, $this->course, $mform);
         return $this;
     }
