@@ -98,7 +98,7 @@ class badge extends modcreate {
                 $data['height'] ?? badge_image::DEFAULT_HEIGHT,
                 $data['imagemode'] ?? badge_image::TEXT_CHECKMARK
             );
-            $imgfile = $CFG->tempdir . '/local_attendance_badge_' . time() . '.png';
+            $imgfile = $CFG->tempdir . '/local_attendance_badge_' . uniqid('', true) . '.png';
             $img->get_image_blob($imgfile);
             \badges_process_badge_image($this->badge, $imgfile);
         }

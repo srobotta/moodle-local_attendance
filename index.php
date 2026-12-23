@@ -71,7 +71,7 @@ if ($mform->is_submitted() && $mform->is_validated()) {
     echo $OUTPUT->heading(get_string('importlog', 'local_attendance'), 3);
     echo '<pre>';
     foreach ($csvimport->get_log() as $logentry) {
-        echo $logentry . "\n";
+        echo s($logentry) . "\n";
     }
     echo '</pre>';
     echo $OUTPUT->single_button($pageurl, get_string('back'), 'get');

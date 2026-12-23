@@ -81,7 +81,7 @@ class modcreate implements modcreate_interface {
 
         // Which module to add? Any inherited class must change the module content to have no underscore so
         // that a base module can be created, before doing any specific actions.
-        $modname = $data['module'];
+        $modname = clean_param($data['module'], PARAM_PLUGIN);
         unset($data['module']);
         // Include the course lib to have the course related functions available.
         require_once($CFG->dirroot . '/course/modlib.php');
