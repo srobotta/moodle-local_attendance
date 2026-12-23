@@ -1,5 +1,10 @@
 # Changelog moodle-local_attendance
 
+## 5.3-r2
+
+- Several improvements to capabilities check.
+- New capability `local/attendance:import` that better reflects the plugins functionality.
+
 ## 5.3-r1
 
 - Add support for Moodle 5.3, add CI for this version.
