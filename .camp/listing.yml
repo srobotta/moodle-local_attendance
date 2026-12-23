@@ -1,0 +1,17 @@
+name: local_attendance
+summary: Create new courses with activities by importing a CSV file.
+description: |
+  The use case for this plugin is to have automatically set up a course
+  to check the student attendance by having them answer one question
+  in a test activity to check for the students presence in the course.
+
+  The plugin was developed in a generic matter, so that different
+  activities can be created with it and that other use cases are possible
+  as well not just the "attendance check" use case only.
+labels:
+  - fully-free
+category: local
+links:
+  docs: https://github.com/srobotta/moodle-local_attendance
+  issues: https://github.com/srobotta/moodle-local_attendance/issues
+
