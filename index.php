@@ -27,7 +27,7 @@ require_once('../../config.php');
 require_login();
 $pageurl = new moodle_url('/local/attendance/index.php');
 $context = context_system::instance();
-require_capability('local/attendance:view', $context);
+require_capability('local/attendance:import', $context);
 
 global $OUTPUT, $USER, $PAGE, $CFG;
 

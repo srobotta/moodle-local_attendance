@@ -25,9 +25,10 @@
 defined('MOODLE_INTERNAL') || die();
 
 $capabilities = [
-    'local/attendance:view' => [
-        'captype' => 'read',
-        'contextlevel' => CONTEXT_COURSE,
+    'local/attendance:import' => [
+        'captype' => 'write',
+        'contextlevel' => CONTEXT_SYSTEM,
+        'riskbitmask' => RISK_SPAM | RISK_DATALOSS,
         'archetypes' => [],
     ],
 ];
