@@ -16,7 +16,6 @@
 
 namespace local_attendance;
 
-use core\context\user as user_context;
 use core\context\course as course_context;
 use local_attendance\content\badge;
 use local_attendance\utils\utils;
@@ -71,11 +70,11 @@ class import_handler {
      * @throws \moodle_exception
      */
     public function use_course(array $data): \stdClass {
-        global $CFG, $DB, $USER;
+        global $CFG, $DB;
         if (\array_key_exists('source_course_id', $data)) {
             $this->course = get_course($data['source_course_id']);
             unset($data['source_course_id']);
-            require_capability('moodle/course:manageactivities', user_context::instance($USER->id));
+            require_capability('moodle/course:manageactivities', course_context::instance($this->course->id));
             return $this->course;
         }
         if (\array_key_exists('source_course_short', $data)) {
@@ -86,7 +85,7 @@ class import_handler {
                 MUST_EXIST
             );
             unset($data['source_course_short']);
-            require_capability('moodle/course:manageactivities', user_context::instance($USER->id));
+            require_capability('moodle/course:manageactivities', course_context::instance($this->course->id));
             return $this->course;
         }
         if (\array_key_exists('source_course_url', $data)) {
@@ -95,7 +94,7 @@ class import_handler {
                 if (!is_null($query) && preg_match('/\bid=(\d+)\b$/', $query, $matches)) {
                     $this->course = get_course($matches[1]);
                     unset($data['source_course_url']);
-                    require_capability('moodle/course:manageactivities', user_context::instance($USER->id));
+                    require_capability('moodle/course:manageactivities', course_context::instance($this->course->id));
                     return $this->course;
                 }
             }
@@ -144,8 +143,10 @@ class import_handler {
         $newsectiondata = $this->get_new_section_data($newdata);
 
         // Check permissions before creating the course.
-        $catcontext = \context_coursecat::instance($newdata['category']);
-        require_capability('moodle/course:create', $catcontext);
+        require_capability(
+            'moodle/course:create',
+            \context_coursecat::instance($newdata['category'])
+        );
         $newcourse = create_course((object)$newdata);
 
         // Create sections in the new course if any section names were given.
@@ -460,6 +461,7 @@ class import_handler {
      */
     public function edit_meta_enrolment(\stdClass $newcourse, string $value): void {
         $enable = utils::is_set_and_enabled('metaenrolment', ['metaenrolment' => $value]);
+        require_capability('enrol/meta:selectaslinked', course_context::instance($newcourse->id));
         $res = $this->edit_enrolment($newcourse, 'meta', $enable, ['customint1' => $this->course->id]);
         if (!$res) {
             throw new \moodle_exception('ex_metaenrolmentnotpossible', 'local_attendance');
@@ -499,6 +501,11 @@ class import_handler {
                         // Enrolment already exists, enable or disable it.
                         // This comparism looks weird but works because $enrol->status = 1 is disabled.
                         if ((bool)$enrol->status === $enable) {
+                            if ($plugin->can_add_instance($newcourse->id) ||
+                                !has_capability('moodle/course:enrolconfig', course_context::instance($newcourse->id))
+                            ) {
+                                return false;
+                            }
                             $data = clone($enrol);
                             $data->status = $enable ? ENROL_INSTANCE_ENABLED : ENROL_INSTANCE_DISABLED;
                             $plugin->update_instance($enrol, $data);
@@ -509,6 +516,11 @@ class import_handler {
                 // Enrolment does not exist, create it if enabled.
                 if ($enable) {
                     $options = \array_merge($plugin->get_instance_defaults(), ['status' => ENROL_INSTANCE_ENABLED], $options);
+                    if (!$plugin->can_add_instance($newcourse->id) ||
+                        !has_capability('moodle/course:enrolconfig', course_context::instance($newcourse->id))
+                    ) {
+                        return false;
+                    }
                     $plugin->add_instance($newcourse, $options);
                 }
                 return true;
