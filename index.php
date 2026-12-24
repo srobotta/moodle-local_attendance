@@ -45,6 +45,10 @@ if (!$course = get_site()) {
 
 $mform = new upload_form();
 
+if ($mform->is_cancelled()) {
+    redirect((new \moodle_url($pageurl))->__toString());
+}
+
 // Output the page.
 $PAGE->set_title(get_string('pluginname', 'local_attendance'));
 echo $OUTPUT->header();
