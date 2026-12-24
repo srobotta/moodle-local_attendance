@@ -307,6 +307,10 @@ class csv_import {
                 continue; // Skip lines that only contain delimiters, when Excel exports empty lines as ";;;".
             }
             foreach (['ISO-8859-1', 'Windows-1252'] as $encoding) {
+                // If the line is already in UTF-8, then skip it.
+                if (mb_check_encoding($line, 'UTF-8')) {
+                    break;
+                }
                 if (mb_check_encoding($line, $encoding)) {
                     $line = mb_convert_encoding($line, 'UTF-8', $encoding);
                     break;
