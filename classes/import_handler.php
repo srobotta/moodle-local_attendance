@@ -501,7 +501,7 @@ class import_handler {
                         // Enrolment already exists, enable or disable it.
                         // This comparism looks weird but works because $enrol->status = 1 is disabled.
                         if ((bool)$enrol->status === $enable) {
-                            if ($plugin->can_add_instance($newcourse->id) ||
+                            if (!$plugin->can_add_instance($newcourse->id) ||
                                 !has_capability('moodle/course:enrolconfig', course_context::instance($newcourse->id))
                             ) {
                                 return false;
