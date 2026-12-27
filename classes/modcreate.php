@@ -103,6 +103,18 @@ class modcreate implements modcreate_interface {
         }
         // Load the module form with the data that can be set and apply defaults.
         $mformclassname = "\\mod_{$modname}_mod_form";
+        // Building a module edit form initialises the theme and output the first time it happens.
+        // When that occurs, moodle_page::initialise_theme_and_output() resets the global $COURSE to
+        // the site course (because no page course was set in this non-web context). The form's
+        // standard_coursemodule_elements() reads the global $COURSE to look up the section, so it
+        // would then operate on the wrong (site) course and fail to find the section. Trigger the
+        // theme initialisation up front and restore our course afterwards, so the form is built with
+        // the correct global $COURSE.
+        global $COURSE, $PAGE;
+        if ($PAGE->get_where_theme_was_initialised() === null) {
+            $PAGE->initialise_theme_and_output();
+            $COURSE = $this->course;
+        }
         $mform = new $mformclassname($modinfodata, $cw->section, $cm, $this->course);
         $mform->set_data($modinfodata);
         $formdata = utils::merge_data($mform, $data);
