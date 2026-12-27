@@ -250,7 +250,7 @@ final class mod_page_url_test extends \advanced_testcase {
         $this->assertStringContainsString('Ümlaut', $modpage->content);
         $this->assertEquals(FORMAT_HTML, $modpage->contentformat);
         $cmpage = get_coursemodule_from_instance('page', $modpage->id, $this->course->id);
-        
+
         $modpage2 = $DB->get_record('page', ['name' => 'Test with UTF-8'], '*', MUST_EXIST);
         $this->assertStringContainsString('«General Modul 1 DF a»', $modpage2->content);
         $cmpage2 = get_coursemodule_from_instance('page', $modpage2->id, $this->course->id);
@@ -273,9 +273,6 @@ final class mod_page_url_test extends \advanced_testcase {
         ], array_values($sections[2]));
 
         // Second page is in section 0.
-        $this->assertEquals([
-            $cmpage2->id,
-        ], array_values($sections[0]));
-
+        $this->assertEquals([$cmpage2->id], array_values($sections[0]));
     }
 }
