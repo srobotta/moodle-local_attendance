@@ -389,11 +389,14 @@ class import_handler {
             $modnameparts = explode('_', $data['module']);
             $modclassname = implode('_', \array_slice($modnameparts, 0, 2))
                 . '\\mod\\' . implode('\\', \array_slice($modnameparts, 2));
-            try {
-                $modclass = new $modclassname();
-            } catch (\Exception $e) {
+
+            if (!class_exists($modclassname)) {
                 throw new \moodle_exception('ex_invalidmoduleclass', 'local_attendance', '', $modclassname);
             }
+            if (!is_subclass_of($modclassname, modcreate_interface::class)) {
+                throw new \moodle_exception('ex_invalidimplements', 'local_attendance', '', $modclassname);
+            }
+            $modclass = new $modclassname();
             if (!($modclass instanceof modcreate_interface)) {
                 throw new \moodle_exception('ex_invalidimplements', 'local_attendance', '', $modclassname);
             }

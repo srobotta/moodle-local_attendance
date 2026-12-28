@@ -77,7 +77,7 @@ class modcreate implements modcreate_interface {
      * @return modcreate_interface
      */
     public function create(array $data): modcreate_interface {
-        global $CFG;
+        global $CFG, $COURSE, $PAGE;
 
         // Which module to add? Any inherited class must change the module content to have no underscore so
         // that a base module can be created, before doing any specific actions.
@@ -110,7 +110,6 @@ class modcreate implements modcreate_interface {
         // would then operate on the wrong (site) course and fail to find the section. Trigger the
         // theme initialisation up front and restore our course afterwards, so the form is built with
         // the correct global $COURSE.
-        global $COURSE, $PAGE;
         if ($PAGE->get_where_theme_was_initialised() === null) {
             $PAGE->initialise_theme_and_output();
             $COURSE = $this->course;
