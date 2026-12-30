@@ -22,7 +22,7 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-$string['attendance:view'] = 'Access to Attendance Course Creator';
+$string['attendance:import'] = 'Import courses and modules with the Attendance Course Creator';
 $string['badge_defaultdescription'] = 'This badge is awarded for attending the course {$a}.';
 $string['badge_defaultname'] = 'Attendance Badge';
 
