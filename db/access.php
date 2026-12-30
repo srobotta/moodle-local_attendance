@@ -28,7 +28,7 @@ $capabilities = [
     'local/attendance:import' => [
         'captype' => 'write',
         'contextlevel' => CONTEXT_SYSTEM,
-        'riskbitmask' => RISK_SPAM | RISK_DATALOSS,
+        'riskbitmask' => RISK_SPAM | RISK_DATALOSS | RISK_XSS | RISK_PERSONAL | RISK_CONFIG,
         'archetypes' => [],
     ],
 ];
