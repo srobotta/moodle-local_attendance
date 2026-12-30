@@ -47,6 +47,7 @@ $string['ex_coursenocompletion'] = 'Course "{$a}" has no completion tracking ena
 $string['ex_coursenottopics'] = 'Course "{$a}" is not in topics format.';
 $string['ex_filemissing'] = 'Referenced file "{$a}" not found among uploaded content files.';
 $string['ex_fileuploadfailed'] = 'Uploaded file could not be saved in temporary location.';
+$string['ex_fontawesome'] = 'FontAwesome TTF font not found at {$a}';
 $string['ex_invalidcm'] = 'Invalid course module defined where to insert item.';
 $string['ex_invalidimplements'] = 'The module class "{$a}" does not implement the required interface.';
 $string['ex_invalidmoduleclass'] = 'Invalid module specified, could not instantiate class "{$a}".';

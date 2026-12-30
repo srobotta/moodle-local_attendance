@@ -184,7 +184,7 @@ class badge_image {
             $fafont = "{$CFG->dirroot}/../lib/bundles/fontawesome/webfonts/fa-solid-900.ttf";
         }
         if (!file_exists($fafont)) {
-            throw new \moodle_exception('FontAwesome TTF font not found at ' . $fafont);
+            throw new \moodle_exception('ex_fontawesome', 'local_attendance', $fafont);
         }
         $textfont = $CFG->libdir . "/default.ttf";
 

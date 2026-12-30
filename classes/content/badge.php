@@ -92,13 +92,17 @@ class badge extends modcreate {
             // Create image based on given parameters.
             $img = new badge_image(
                 $data['imagecaption'] ?? '',
-                $data['bgcolor'] ?? badge_image::DEFAULT_BGCOLOR,
-                $data['fgcolor'] ?? badge_image::DEFAULT_FGCOLOR,
-                $data['width'] ?? badge_image::DEFAULT_WIDTH,
-                $data['height'] ?? badge_image::DEFAULT_HEIGHT,
+                preg_match('/^#?[0-9a-f]{3}([0-9a-f]{3})?$/i', $data['bgcolor']) === false
+                    ? $data['bgcolor']
+                    : badge_image::DEFAULT_BGCOLOR,
+                preg_match('/^#?[0-9a-f]{3}([0-9a-f]{3})?$/i', $data['bgcolor']) === false
+                    ? $data['fgcolor']
+                    : badge_image::DEFAULT_FGCOLOR,
+                min(800, max(16, clean_param($data['width'] ?? badge_image::DEFAULT_WIDTH, PARAM_INT))),
+                min(800, max(16, clean_param($data['height'] ?? badge_image::DEFAULT_HEIGHT, PARAM_INT))),
                 $data['imagemode'] ?? badge_image::TEXT_CHECKMARK
             );
-            $imgfile = $CFG->tempdir . '/local_attendance_badge_' . uniqid('', true) . '.png';
+            $imgfile = make_request_directory() . '/local_attendance_badge.png';
             $img->get_image_blob($imgfile);
             \badges_process_badge_image($this->badge, $imgfile);
         }
