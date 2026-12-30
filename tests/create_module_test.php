@@ -102,7 +102,13 @@ final class create_module_test extends \advanced_testcase {
      */
     public function test_create_module_resolves_namespaced_class(): void {
         $handler = $this->get_handler();
-        $log = $handler->create_module([
+        $course = $handler->create_course([
+            'name' => 'New course for quiz',
+            'source_course_short' => 'at-course',
+            'enablecompletion' => 0,
+            'format' => 'weeks',
+        ]);
+        $quiz = $handler->create_module([
             'module' => 'local_attendance_quiz',
             'name' => 'Day 1 Attendance',
             'timeopen' => '2026-01-06 10:30:00',
@@ -110,9 +116,74 @@ final class create_module_test extends \advanced_testcase {
         ]);
 
         // The specialised quiz class was instantiated, not the base class directly.
-        $this->assertInstanceOf(mod\quiz::class, $log);
-        $this->assertEquals('quiz', $log->get_entity_name());
-        $this->assertEquals('Day 1 Attendance', $log->get_name());
+        $this->assertInstanceOf(mod\quiz::class, $quiz);
+        $this->assertEquals('quiz', $quiz->get_entity_name());
+        $this->assertEquals('Day 1 Attendance', $quiz->get_name());
+        // The created course was modified to handle the attendance quiz correctly.
+        $this->assertEquals('1', $course->enablecompletion);
+        $this->assertEquals('topics', $course->format);
+    }
+
+    /**
+     * Trigger exception when the source course has completion not enabled.
+     *
+     * @covers \local_attendance\mod\quiz
+     */
+    public function test_create_module_quiz_ex_nottoppics(): void {
+        global $PAGE;
+
+        $course = $this->getDataGenerator()->create_course([
+            'shortname' => 'foo',
+            'fullname' => 'Test Foo Course',
+            'initsections' => 1,
+            'format' => 'weeks',
+        ]);
+        $PAGE->set_course($course);
+
+        $handler = new import_handler();
+        $handler->use_course(['source_course_id' => $course->id]);
+
+        $this->expectException(\moodle_exception::class);
+        $this->expectExceptionMessage(
+            get_string('ex_coursenottopics', 'local_attendance', $course->id)
+        );
+        $handler->create_module([
+            'module' => 'local_attendance_quiz',
+            'name' => 'Day 1 Attendance',
+            'timeopen' => '2026-01-06 10:30:00',
+            'timeclose' => '2026-01-06 10:40:00',
+        ]);
+    }
+
+    /**
+     * Trigger exception when the source course has completion not enabled.
+     *
+     * @covers \local_attendance\mod\quiz
+     */
+    public function test_create_module_quiz_ex_nocompletion(): void {
+        global $PAGE;
+
+        $course = $this->getDataGenerator()->create_course([
+            'shortname' => 'foo',
+            'fullname' => 'Test Foo Course',
+            'initsections' => 1,
+            'enablecompletion' => 0,
+        ]);
+        $PAGE->set_course($course);
+
+        $handler = new import_handler();
+        $handler->use_course(['source_course_id' => $course->id]);
+
+        $this->expectException(\moodle_exception::class);
+        $this->expectExceptionMessage(
+            get_string('ex_coursenocompletion', 'local_attendance', $course->id)
+        );
+        $handler->create_module([
+            'module' => 'local_attendance_quiz',
+            'name' => 'Day 1 Attendance',
+            'timeopen' => '2026-01-06 10:30:00',
+            'timeclose' => '2026-01-06 10:40:00',
+        ]);
     }
 
     /**

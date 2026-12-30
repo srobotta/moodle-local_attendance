@@ -87,4 +87,18 @@ interface modcreate_interface {
      * @return string
      */
     public function get_additional_data(): string;
+
+    /**
+     * Set the flag whether the course is created during the import.
+     * @param bool $flag
+     * @return modcreate_interface
+     */
+    public function set_is_new_course(bool $flag): modcreate_interface;
+
+    /**
+     * Get the flag whether the module is created in a new or existing course
+     * during this import.
+     * @return bool
+     */
+    public function get_is_new_course(): bool;
 }

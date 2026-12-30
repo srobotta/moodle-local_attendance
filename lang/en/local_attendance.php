@@ -42,6 +42,9 @@ $string['csv_import_ok_module'] = 'Line {$a->line}: Module {$a->modulename} {$a-
 $string['csv_import_skipline'] = 'Line {$a->line}: skipped because of earlier error.';
 $string['csv_importexception'] = 'Line {$a->line}: An exception occurred: {$a->message}';
 
+$string['ex_coursegradeaggsum'] = 'Course "{$a}" has no aggregated sum grading set up.';
+$string['ex_coursenocompletion'] = 'Course "{$a}" has no completion tracking enabled.';
+$string['ex_coursenottopics'] = 'Course "{$a}" is not in topics format.';
 $string['ex_filemissing'] = 'Referenced file "{$a}" not found among uploaded content files.';
 $string['ex_fileuploadfailed'] = 'Uploaded file could not be saved in temporary location.';
 $string['ex_invalidcm'] = 'Invalid course module defined where to insert item.';

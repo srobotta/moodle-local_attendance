@@ -75,6 +75,7 @@ class import_handler {
             $this->course = get_course($data['source_course_id']);
             unset($data['source_course_id']);
             require_capability('moodle/course:manageactivities', course_context::instance($this->course->id));
+            $this->sourcecourse = $this->course;
             return $this->course;
         }
         if (\array_key_exists('source_course_short', $data)) {
@@ -86,6 +87,7 @@ class import_handler {
             );
             unset($data['source_course_short']);
             require_capability('moodle/course:manageactivities', course_context::instance($this->course->id));
+            $this->sourcecourse = $this->course;
             return $this->course;
         }
         if (\array_key_exists('source_course_url', $data)) {
@@ -95,6 +97,7 @@ class import_handler {
                     $this->course = get_course($matches[1]);
                     unset($data['source_course_url']);
                     require_capability('moodle/course:manageactivities', course_context::instance($this->course->id));
+                    $this->sourcecourse = $this->course;
                     return $this->course;
                 }
             }
@@ -406,8 +409,9 @@ class import_handler {
 
         require_capability('moodle/course:manageactivities', course_context::instance($this->course->id));
 
-        // In the class that creates the module, use the current course and create the module from the data.
-        $modclass->use_course($this->course);
+        // Set flag if this is a new course where the module is created, then use the current course and
+        // create the module from the data.
+        $modclass->set_is_new_course($this->course->id !== $this->sourcecourse->id)->use_course($this->course);
         try {
             return $modclass->set_row($data)->create($data);
         } catch (\Exception $e) {

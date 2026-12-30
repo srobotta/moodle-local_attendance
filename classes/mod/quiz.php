@@ -54,11 +54,17 @@ class quiz extends modcreate {
         $save = false;
         // When creating attendance quizzes, we require the course to be in topics format.
         if ($this->course->format !== 'topics') {
+            if (!$this->get_is_new_course()) {
+                throw new \moodle_exception('ex_coursenottopics', 'local_attendance', '', $this->course->id);
+            }
             $save = true;
             $this->course->format = 'topics';
         }
         // Also ensure that the completion tracking is enabled.
         if ($this->course->enablecompletion != COMPLETION_ENABLED) {
+            if (!$this->get_is_new_course()) {
+                throw new \moodle_exception('ex_coursenocompletion', 'local_attendance', '', $this->course->id);
+            }
             $save = true;
             $this->course->enablecompletion = COMPLETION_ENABLED;
         }
@@ -134,6 +140,9 @@ class quiz extends modcreate {
         ]);
         $gradecat = $gradeitem->get_parent_category();
         if ($gradecat && (int)$gradecat->aggregation !== GRADE_AGGREGATE_SUM) {
+            if (!$this->get_is_new_course()) {
+                throw new \moodle_exception('ex_coursegradeaggsum', 'local_attendance', '', $this->course->id);
+            }
             $gradecat->aggregation = GRADE_AGGREGATE_SUM;
             $gradecat->update();
             $gradecat->pre_regrade_final_grades();
