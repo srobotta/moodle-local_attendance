@@ -92,10 +92,10 @@ class badge extends modcreate {
             // Create image based on given parameters.
             $img = new badge_image(
                 $data['imagecaption'] ?? '',
-                preg_match('/^#?[0-9a-f]{3}([0-9a-f]{3})?$/i', $data['bgcolor']) === false
+                (array_key_exists('bgcolor', $data) && preg_match('/^#?[0-9a-f]{3}([0-9a-f]{3})?$/i', $data['bgcolor']) === false)
                     ? $data['bgcolor']
                     : badge_image::DEFAULT_BGCOLOR,
-                preg_match('/^#?[0-9a-f]{3}([0-9a-f]{3})?$/i', $data['bgcolor']) === false
+                (array_key_exists('fgcolor', $data) && preg_match('/^#?[0-9a-f]{3}([0-9a-f]{3})?$/i', $data['bgcolor']) === false)
                     ? $data['fgcolor']
                     : badge_image::DEFAULT_FGCOLOR,
                 min(800, max(16, clean_param($data['width'] ?? badge_image::DEFAULT_WIDTH, PARAM_INT))),
