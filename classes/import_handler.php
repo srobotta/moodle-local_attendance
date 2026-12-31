@@ -473,7 +473,7 @@ class import_handler {
      */
     public function edit_meta_enrolment(\stdClass $newcourse, string $value): void {
         $enable = utils::is_set_and_enabled('metaenrolment', ['metaenrolment' => $value]);
-        require_capability('enrol/meta:selectaslinked', course_context::instance($newcourse->id));
+        require_capability('enrol/meta:selectaslinked', course_context::instance($this->course->id));
         $res = $this->edit_enrolment($newcourse, 'meta', $enable, ['customint1' => $this->course->id]);
         if (!$res) {
             throw new \moodle_exception('ex_metaenrolmentnotpossible', 'local_attendance');
