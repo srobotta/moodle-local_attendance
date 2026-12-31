@@ -121,19 +121,84 @@ class modcreate implements modcreate_interface {
             $PAGE->initialise_theme_and_output();
             $COURSE = $this->course;
         }
+        // Build the form once to read its defaults and merge in the import data.
         $mform = new $mformclassname($modinfodata, $cw->section, $cm, $this->course);
         $mform->set_data($modinfodata);
         $formdata = utils::merge_data($mform, $data);
         // Setup some required fields that are not in the form.
         $formdata->modulename = $modname;
         $formdata->visible = 1;
+        $formdata->instance = 0;
         // Thow an error if there is no module name given.
         if (empty($formdata->name)) {
             throw new \moodle_exception('ex_modnamemempty', 'local_attendance');
         }
+        // The availability hidden field is populated by JavaScript in a real browser submission
+        // and therefore has no value in this non-web import context. Normalise it to an empty
+        // string ("no availability restriction") so that add_moduleinfo() does not choke on a
+        // null value.
+        if (property_exists($formdata, 'availabilityconditionsjson') && empty($formdata->availabilityconditionsjson)) {
+            $formdata->availabilityconditionsjson = '';
+        }
+        // Validate all given values based on the form definition. We run only the per-element
+        // rules registered with addRule(). For mod forms the meaningful field validation
+        // (name/externalurl required, maxlength, ...) lives in those rules.
+        //
+        // The rules read their values from the submitted data, so simulate a form submission
+        // with mock_submit() and rebuild the form. mock_submit() overwrites the $_POST and
+        // $_FILES superglobals, which outside of phpunit may hold data from the real request,
+        // so keep a copy and restore it once validation is done.
+        $origpost = $_POST;
+        $origfiles = $_FILES;
+        try {
+            $mformclassname::mock_submit((array)$formdata);
+            $mform = new $mformclassname($modinfodata, $cw->section, $cm, $this->course);
+            $mform->set_data($modinfodata);
+            $htmlform = $this->get_quickform($mform);
+            // Only the per-element rules (addRule) must run here. Form-level rules added via
+            // addFormRule() assume a genuine browser submission and would choke on the flattened
+            // import data, so drop them for the duration of the validation call.
+            $formrules = $htmlform->_formRules;
+            $htmlform->_formRules = [];
+            try {
+                $htmlform->validate();
+            } finally {
+                $htmlform->_formRules = $formrules;
+            }
+            $errors = $htmlform->_errors;
+        } finally {
+            $_POST = $origpost;
+            $_FILES = $origfiles;
+        }
+        if (!empty($errors)) {
+            $first = array_key_first($errors);
+            $value = $formdata->{$first} ?? '';
+            if (is_array($value)) {
+                // Editor and other compound fields carry their value under the 'text' key.
+                $value = $value['text'] ?? reset($value);
+            }
+            throw new \moodle_exception(
+                'ex_invalidvalue',
+                'local_attendance',
+                '',
+                ['value' => $value, 'column' => $first]
+            );
+        }
         can_add_moduleinfo($this->course, $modname, $sectionnum);
         $this->moduleinfo = add_moduleinfo($formdata, $this->course, $mform);
         return $this;
+    }
+
+    /**
+     * Get the underlying MoodleQuickForm instance that is wrapped by a moodleform. The
+     * property is protected, so it is read via reflection (same approach as
+     * \local_attendance\utils\generic_form).
+     * @param \moodleform $mform
+     * @return \MoodleQuickForm
+     */
+    protected function get_quickform(\moodleform $mform): \MoodleQuickForm {
+        $property = (new \ReflectionClass($mform))->getProperty('_form');
+        return $property->getValue($mform);
     }
 
     /**

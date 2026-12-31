@@ -113,6 +113,24 @@ final class mod_page_url_test extends \advanced_testcase {
     }
 
     /**
+     * Test creating url course with a value exception when a field contains an unexpected value.
+     * @covers \local_attendance\modcreate::create()
+     */
+    public function test_create_url_value_exception(): void {
+        $csvrow = [
+            'module' => 'url',
+            'name' => 'Link to Foobar',
+            'aftermodule' => $this->modules[1][0]->cmid,
+            'externalurl' => 'foobar',
+        ];
+        $this->expectException(\moodle_exception::class);
+        $this->expectExceptionMessage(
+            get_string('ex_invalidvalue', 'local_attendance', ['value' => 'foobar', 'field' => 'externalurl'])
+        );
+        $this->run_csv_test($csvrow);
+    }
+
+    /**
      * Test creating mod ulr to be inserted after a certain module.
      * @covers \local_attendance\modcreate::create()
      */

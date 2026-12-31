@@ -150,7 +150,13 @@ class import_handler {
             'moodle/course:create',
             \context_coursecat::instance($newdata['category'])
         );
-        $newcourse = create_course((object)$newdata);
+
+        $allowed = ['fullname', 'shortname', 'category', 'visible', 'format', 'startdate', 'enddate', 'summary', 'enablecompletion'];
+        $coursedata = array_intersect_key($newdata, array_flip($allowed));
+        if (isset($coursedata['visible'])) {
+            require_capability('moodle/course:visibility', \context_coursecat::instance($coursedata['category']));
+        }
+        $newcourse = create_course((object)$coursedata);
 
         // Create sections in the new course if any section names were given.
         $this->create_sections($newcourse, $newsectiondata);

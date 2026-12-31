@@ -620,4 +620,26 @@ final class modquiz_test extends \advanced_testcase {
             }
         }
     }
+
+    /**
+     * Test value error in a quiz module basic field.
+     * @covers \local_attendance\modcreate::create()
+     */
+    public function test_create_quiz_field_value_error(): void {
+        $csvrow = [
+            'module' => 'local_attendance_quiz',
+            'name' => 'English Word Password Quiz',
+            'timeopen' => '2026-01-06 10:30:00',
+            'timeclose' => '2026-01-06 09:40:00',
+        ];
+        $this->expectException(\moodle_exception::class);
+        $this->expectExceptionMessage(
+            get_string('ex_invalidvalue', 'local_attendance', ['value' => '2026-01-06 10:30:00', 'field' => 'timeopen'])
+        );
+
+        [$log, $quiz] = $this->run_csv_test($csvrow);
+        $en = explode("\n", file_get_contents(__DIR__ . '/../wordlist/en.csv'));
+        $this->assertContains($quiz->password, $en);
+    }
+
 }
