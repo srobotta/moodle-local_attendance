@@ -62,6 +62,9 @@ final class modquiz_test extends \advanced_testcase {
     protected function run_csv_test(array $csvrow): array {
         global $DB;
         $modquiz = new mod\quiz();
+        // Fake that the course is a new course.
+        $modquiz->set_is_new_course(true);
+        // Otherwise the import would fail on an existing course, that must not be modified.
         $log = $modquiz->use_course($this->course)->set_row($csvrow)->create($csvrow);
         $quiz = $DB->get_record('quiz', ['id' => $log->get_id()], '*', MUST_EXIST);
         $cm = get_coursemodule_from_instance('quiz', $quiz->id, $this->course->id);
@@ -499,7 +502,9 @@ final class modquiz_test extends \advanced_testcase {
             'timeclose' => '2026-01-06 10:40:00',
         ];
         $modquiz = new mod\quiz();
-        $modquiz->use_course($this->course)->set_row($csvrow)->create($csvrow);
+        $modquiz->set_is_new_course(true)
+            ->use_course($this->course)
+            ->set_row($csvrow)->create($csvrow);
 
         // Reload course and check format.
         $this->course = get_course($this->course->id);
@@ -525,7 +530,9 @@ final class modquiz_test extends \advanced_testcase {
             'timeclose' => '2026-01-06 10:40:00',
         ];
         $modquiz = new mod\quiz();
-        $modquiz->use_course($this->course)->set_row($csvrow)->create($csvrow);
+        $modquiz->set_is_new_course(true)
+            ->use_course($this->course)
+            ->set_row($csvrow)->create($csvrow);
 
         // Reload course and check completion.
         $this->course = get_course($this->course->id);
