@@ -429,20 +429,25 @@ class import_handler {
         $contextfrom = \context_course::instance($this->course->id);
         $enrols = enrol_get_instances($newcourse->id, true);
 
+        $enrolledusers = \array_keys(get_enrolled_users($contextfrom, '', 0, 'u.id'));
+        if (empty($enrolledusers)) {
+            return;
+        }
+        $newcontext = \context_course::instance($newcourse->id);
+
         foreach ($enrols as $enrol) {
             $enrolplugin = enrol_get_plugin($enrol->enrol);
             if ($enrolplugin === null) {
                 continue;
             }
-
-            $enrolledusers = \array_keys(get_enrolled_users($contextfrom, '', 0, 'u.id'));
-            $users = get_users_roles($contextfrom, $enrolledusers);
+            require_capability('enrol/' . $enrol->enrol . ':enrol', $newcontext);
+            $assignable = get_assignable_roles($newcontext);
+            $users = get_users_roles($contextfrom, $enrolledusers, false);
             foreach ($users as $userid => $roles) {
-                if (!\in_array($userid, $enrolledusers)) {
-                    continue; // Skip not enrolled.
-                }
                 foreach ($roles as $role) {
-                    $enrolplugin->enrol_user($enrol, $userid, $role->roleid);
+                    if (isset($assignable[$role->roleid])) {
+                        $enrolplugin->enrol_user($enrol, $userid, $role->roleid);
+                    }
                 }
             }
             break;
