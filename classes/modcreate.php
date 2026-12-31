@@ -275,5 +275,4 @@ class modcreate implements modcreate_interface {
     public function get_is_new_course(): bool {
         return $this->isnewcourse;
     }
-
 }
