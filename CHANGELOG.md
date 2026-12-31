@@ -1,5 +1,13 @@
 # Changelog moodle-local_attendance
 
+## 5.3-r3
+- Do not change settings of existing courses when adding quizzes for attendance tracking.
+- Fix several issues reported by MDLShield.
+- Extend the risk bit mask to outline the possibilities of changes that an import may have.
+- No double encoding of strings when UTF-8 is already in use.
+- Fix permission check when testing that a module can be created.
+- Improved handling of input values when a badge is created.
+
 ## 5.3-r2
 
 - Several improvements to capabilities check.

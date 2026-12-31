@@ -207,6 +207,21 @@ case section 2 is still generated, because there is section 3 defined and there
 can't be an undefined section. However, the section name is set with the default
 value for section 2 because it is not explicit defined.
 
+### Course settings
+
+When a course is created on the import, the settings are adjusted according to the
+need of the attendance quiz. These changes include:
+
+* make sure the course format is `topics`
+* enable completion tracking
+* set grading to aggregated summary
+
+These changes are done in the qquiz module that is triggered via the
+`local_attendance_quiz` in the import file. When the import of the quiz modules is
+done in an existing course (the course is set with `USE_COURSE` in the import file),
+the changes are not applied and an exception is thrown. Changes are applied on a
+new course only that is created with the `COURSE` command in the import file.
+
 ## New module
 
 Valid module columns are:
