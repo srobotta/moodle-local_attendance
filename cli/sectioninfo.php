@@ -43,10 +43,6 @@ use local_attendance\utils\utils;
     ]
 );
 
-if (empty($other)) {
-    cli_error('No url given', 1);
-}
-
 if ($options['help']) {
     $help =
     "Usage: php sectioninfo.php [options] url|file ...
@@ -64,6 +60,10 @@ Example:
     die;
 }
 
+if (empty($other)) {
+    cli_error('No url given', 1);
+}
+
 $delimiter = $options['delimiter'] ?? ',';
 $urlstocheck = [];
 
@@ -73,7 +73,7 @@ foreach ($other as $item) {
         if (!is_array($urls)) {
             continue;
         }
-        $urlstocheck += $urls;
+        $urlstocheck = array_merge($urlstocheck, $urls);
         continue;
     }
     $urlstocheck[] = $item;

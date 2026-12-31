@@ -15,7 +15,7 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * This script allows you to view and change the emailstop flag of any user.
+ * Imports a local_attendance CSV file (and optional content files) from the command line.
  *
  * @package    local_attendance
  * @subpackage cli
